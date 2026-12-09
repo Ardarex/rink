@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remeselnícky inkubátor – portál</title>
+<style>
+:root{--g:#244b3c;--g2:#397258;--bg:#f4f5f1;--ink:#202923;--muted:#66736a;--line:#dce4dc;--white:#fff;--gold:#e5bd70;--red:#a43f39}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--g);color:#fff;padding:17px max(4vw,18px);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-size:18px;font-weight:850;letter-spacing:.07em}.brand small{display:block;font-size:12px;letter-spacing:0;font-weight:400;color:#dce9df}
+nav{display:flex;gap:7px;flex-wrap:wrap}button,.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--g2);color:white;font-weight:650;cursor:pointer;text-decoration:none;display:inline-block}button:hover,.btn:hover{filter:brightness(1.07)}button.secondary{background:#e8eee9;color:var(--g)}button.danger{background:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1160px;margin:28px auto;padding:0 18px}.hidden{display:none!important}.hero{background:linear-gradient(120deg,#244b3c,#47775a);color:white;padding:28px;border-radius:18px;display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap}.hero h1{font-size:clamp(25px,4vw,38px);margin:0}.hero p{margin:6px 0 0;color:#e3eee5}
+.section{margin:28px 0}.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:15px}h2{margin:0;font-size:25px}h3{margin:0 0 9px}.muted{color:var(--muted)}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 5px 18px #203c2a08}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.tag{display:inline-block;background:#edf3ee;color:var(--g);padding:3px 9px;border-radius:50px;font-size:12px;font-weight:750}.status{font-size:12px;font-weight:750;border-radius:50px;padding:4px 9px;background:#fff2d9;color:#79571c}.status.ok{background:#e7f4e9;color:#28613c}.status.no{background:#f9e9e7;color:#903c36}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}input,select,textarea{width:100%;border:1px solid #ccd7ce;border-radius:8px;padding:10px 11px;background:white;font:inherit;color:var(--ink)}input[type=checkbox]{width:auto;accent-color:var(--g);transform:scale(1.1);margin-right:7px}input[type=file]{padding:8px}textarea{min-height:90px;resize:vertical}.field{margin-bottom:12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.notice{padding:11px 13px;border-radius:9px;background:#eaf3eb;color:#28573a;margin:12px 0}.warn{background:#fff4df;color:#76551b}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}.tabs button.active{background:var(--g);color:white}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#edf2ed;font-size:13px}.scroll{overflow:auto;border:1px solid var(--line);border-radius:10px}
+.product-img{width:100%;height:180px;object-fit:cover;border-radius:10px;background:#edf1ed}.product-placeholder{height:180px;border-radius:10px;background:#edf1ed;display:grid;place-items:center;color:#718075;font-size:42px}
+.small{font-size:12px}.profile-actions a{margin-right:8px}.count{font-size:26px;font-weight:800;color:var(--g)}footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.grid2,.formgrid{grid-template-columns:1fr}header{align-items:flex-start}nav{width:100%}nav button{flex:1}}
+</style></head>
+<body>
+<header>
+ <div class="brand">REMESLO ONLINE<small>Remeselnícky inkubátor · portál remeselníkov</small></div>
+ <nav>
+  <button onclick="view('public')">Produkty</button><button onclick="view('events')">Podujatia</button>
+  <button onclick="view('register')">Registrácia</button><button onclick="view('login')">Prihlásenie</button>
+  <button onclick="view('admin')">Administrácia</button><button id="myAccountBtn" class="hidden" onclick="view('account')">Môj účet</button>
+  <button id="logoutBtn" class="secondary hidden" onclick="logout()">Odhlásiť</button>
+ </nav>
+</header>
+<main>
+<section id="public">
+ <div class="hero"><div><h1>Remeselné výrobky</h1><p>Objavujte tvorbu remeselníkov a regionálne produkty.</p></div><button onclick="view('register')">Stať sa súčasťou inkubátora</button></div>
+ <div class="section"><div class="head"><div><h2>Produktová galéria</h2><p class="muted">Verejný katalóg výrobkov schválených remeselníkov.</p></div><span class="tag" id="productCount">0 výrobkov</span></div><div id="publicProducts" class="grid"></div></div>
+</section>
+
+<section id="events" class="hidden section">
+ <div class="head"><div><h2>Podujatia a workshopy</h2><p class="muted">Prihláste sa na podujatie. Počet voľných miest sa aktualizuje automaticky.</p></div></div>
+ <div id="eventCards" class="grid"></div>
+</section>
+
+<section id="register" class="hidden section">
+ <div class="card" style="max-width:800px;margin:auto"><h2>Registrácia remeselníka</h2><p class="muted">Vyplňte údaje. Registráciu následne skontroluje administrátor.</p><div id="regMsg"></div>
+ <form id="regForm">
+  <div class="formgrid">
+   <div class="field"><label>Meno *</label><input id="firstName" required></div>
+   <div class="field"><label>Priezvisko *</label><input id="lastName" required></div>
+   <div class="field"><label>Bydlisko – obec/mesto *</label><input id="town" required></div>
+   <div class="field"><label>E-mail *</label><input id="email" type="email" required></div>
+   <div class="field"><label>Telefón *</label><input id="phone" type="tel" required placeholder="+421..."></div>
+   <div class="field"><label>Sortiment / druh remesla *</label><input id="assortment" required placeholder="Napr. keramika, drevo, textil..."></div>
+  </div>
+  <div class="field"><label><input id="regional" type="checkbox"> Mám regionálnu značku</label><span class="muted small">Zaškrtnite, ak ste držiteľom regionálnej značky. Administrátor túto informáciu uvidí.</span></div>
+  <div class="field"><label>Krátke predstavenie (nepovinné)</label><textarea id="bio"></textarea></div>
+  <div class="formgrid"><div class="field"><label>Heslo *</label><input id="password" type="password" minlength="8" required></div><div class="field"><label>Zopakovať heslo *</label><input id="password2" type="password" minlength="8" required></div></div>
+  <div class="field"><label><input type="checkbox" id="privacy" required> Súhlasím so spracovaním údajov na účely registrácie. *</label></div>
+  <button>Odoslať registráciu</button>
+ </form></div>
+</section>
+
+<section id="login" class="hidden section"><div class="card" style="max-width:470px;margin:auto"><h2>Prihlásenie</h2><div id="loginMsg"></div><form id="loginForm"><div class="field"><label>E-mail</label><input id="loginEmail" type="email" required></div><div class="field"><label>Heslo</label><input id="loginPassword" type="password" required></div><button>Prihlásiť sa</button></form></div></section>
+
+<section id="account" class="hidden section">
+ <div class="head"><div><h2>Môj účet</h2><p class="muted">Správa profilu, rezervácií a vlastných výrobkov.</p></div><span id="accountStatus" class="status"></span></div>
+ <div id="accountNotices"></div>
+ <div class="tabs"><button class="active" onclick="accountTab('profile',this)">Môj profil</button><button onclick="accountTab('reservations',this)">Moje rezervácie</button><button onclick="accountTab('products',this)">Moje výrobky</button></div>
+ <div id="accountProfile" class="card"></div><div id="accountReservations" class="hidden"></div>
+ <div id="accountProducts" class="hidden">
+  <div class="card"><h3>Pridať výrobok</h3><div id="productMsg"></div>
+   <form id="productForm"><div class="formgrid">
+    <div class="field"><label>Názov výrobku *</label><input id="pName" required></div>
+    <div class="field"><label>Kategória / sortiment *</label><input id="pCategory" required></div>
+    <div class="field"><label>Cena (nepovinné)</label><input id="pPrice" placeholder="Napr. 25 €"></div>
+    <div class="field"><label>Fotografia výrobku</label><input id="pPhoto" type="file" accept="image/*"></div>
+   </div><div class="field"><label>Opis výrobku</label><textarea id="pDesc"></textarea></div><button>Pridať výrobok</button></form>
+  </div><div class="section"><h3>Moje pridané výrobky</h3><div id="myProducts" class="grid"></div></div>
+ </div>
+</section>
+
+<section id="admin" class="hidden section">
+ <div class="card"><h2>Administrácia</h2><p class="muted">Správa registrácií, remeselníkov, podujatí a produktov.</p>
+  <div id="adminLoginBox"><p class="notice warn">Demo prístup: <b>admin@remeslo.sk</b> / <b>Remeslo123!</b></p><form id="adminLoginForm" style="max-width:420px"><div class="field"><label>E-mail administrátora</label><input id="aEmail" type="email" value="admin@remeslo.sk" required></div><div class="field"><label>Heslo</label><input id="aPass" type="password" required></div><button>Prihlásiť administrátora</button></form><div id="adminLoginMsg"></div></div>
+  <div id="adminPanel" class="hidden">
+   <div class="tabs"><button class="active" onclick="adminTab('registrations',this)">Registrácie</button><button onclick="adminTab('craftspeople',this)">Schválení remeselníci</button><button onclick="adminTab('events',this)">Podujatia</button><button onclick="adminTab('products',this)">Výrobky</button></div>
+   <div id="adminRegistrations"></div><div id="adminCraftspeople" class="hidden"></div><div id="adminEvents" class="hidden">
+    <div class="card" style="margin-bottom:16px"><h3>Pridať podujatie</h3><form id="eventForm"><div class="formgrid"><div class="field"><label>Názov podujatia *</label><input id="eName" required></div><div class="field"><label>Dátum a čas *</label><input id="eDate" type="datetime-local" required></div><div class="field"><label>Miesto *</label><input id="ePlace" required></div><div class="field"><label>Kapacita (počet miest) *</label><input id="eCapacity" type="number" min="1" required></div></div><div class="field"><label>Popis</label><textarea id="eDesc"></textarea></div><button>Pridať podujatie</button></form></div>
+    <div id="adminEventList"></div>
+   </div><div id="adminProducts" class="hidden"></div>
+  </div>
+ </div>
+</section>
+</main><footer>Remeselnícky inkubátor · Remeslo Online</footer>
+
+<script>
+const DBKEY='rink_functional_prototype_v2';
+let db=JSON.parse(localStorage.getItem(DBKEY)||'null')||{people:[],events:[],bookings:[],products:[]};
+let current=null,admin=false;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(DBKEY,JSON.stringify(db))}
+function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function view(id){document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');if(id==='public')renderPublic();if(id==='events')renderEvents();if(id==='account')renderAccount();if(id==='admin'&&admin)renderAdmin();window.scrollTo({top:0,behavior:'smooth'})}
+function updateNav(){$('myAccountBtn').classList.toggle('hidden',!current);$('logoutBtn').classList.toggle('hidden',!current&&!admin)}
+function logout(){current=null;admin=false;$('adminPanel').classList.add('hidden');$('adminLoginBox').classList.remove('hidden');updateNav();view('public')}
+function approved(p){return p.status==='approved'}
+function personName(p){return p.first+' '+p.last}
+$('regForm').addEventListener('submit',e=>{
+ e.preventDefault();let mail=$('email').value.trim().toLowerCase();
+ if(db.people.some(p=>p.email===mail)){alert('Tento e-mail už je zaregistrovaný.');return}
+ if($('password').value!==$('password2').value){alert('Heslá sa nezhodujú.');return}
+ db.people.push({id:Date.now(),first:$('firstName').value.trim(),last:$('lastName').value.trim(),town:$('town').value.trim(),email:mail,phone:$('phone').value.trim(),assortment:$('assortment').value.trim(),regional:$('regional').checked,bio:$('bio').value,password:$('password').value,status:'pending',created:new Date().toISOString()});
+ persist();$('regMsg').innerHTML='<div class="notice">Registrácia bola odoslaná administrátorovi na schválenie. Po schválení sa budete môcť prihlásiť.</div>';$('regForm').reset();
+});
+$('loginForm').addEventListener('submit',e=>{
+ e.preventDefault();let p=db.people.find(x=>x.email===$('loginEmail').value.trim().toLowerCase()&&x.password===$('loginPassword').value);
+ if(!p){$('loginMsg').innerHTML='<div class="notice warn">Nesprávny e-mail alebo heslo.</div>';return}
+ if(!approved(p)){$('loginMsg').innerHTML='<div class="notice warn">Váš účet ešte čaká na schválenie administrátorom.</div>';return}
+ current=p;updateNav();view('account');
+});
+function accountTab(which,btn){document.querySelectorAll('#account .tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');['profile','reservations','products'].forEach(x=>$('account'+x[0].toUpperCase()+x.slice(1)).classList.add('hidden'));$('account'+which[0].toUpperCase()+which.slice(1)).classList.remove('hidden');if(which==='reservations')renderMyBookings();if(which==='products')renderMyProducts()}
+function renderAccount(){if(!current){view('login');return}
+ $('accountStatus').textContent='Účet schválený';$('accountStatus').className='status ok';
+ let notes=db.events.filter(ev=>new Date(ev.date).getTime()>Date.now()).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ $('accountNotices').innerHTML=notes.length?'<div class="notice"><b>Nové podujatia:</b> '+notes.map(ev=>esc(ev.name)+' ('+new Date(ev.date).toLocaleDateString('sk-SK')+')').join(' · ')+'</div>':'';
+ $('accountProfile').innerHTML=`<h3>${esc(personName(current))}</h3><p><b>Bydlisko:</b> ${esc(current.town)}</p><p><b>E-mail:</b> ${esc(current.email)}</p><p><b>Telefón:</b> ${esc(current.phone)}</p><p><b>Sortiment:</b> ${esc(current.assortment)}</p><p><b>Regionálna značka:</b> ${current.regional?'Áno':'Nie'}</p><p>${esc(current.bio)}</p>`;
+ renderMyBookings();
+}
+function renderMyBookings(){let list=db.bookings.filter(b=>b.personId===current.id);$('accountReservations').innerHTML=list.length?'<div class="scroll"><table><tr><th>Podujatie</th><th>Dátum</th><th>Miesto</th></tr>'+list.map(b=>{let ev=db.events.find(e=>e.id===b.eventId);return ev?`<tr><td>${esc(ev.name)}</td><td>${new Date(ev.date).toLocaleString('sk-SK')}</td><td>${esc(ev.place)}</td></tr>`:''}).join('')+'</table></div>':'<p class="muted">Zatiaľ nemáte žiadne rezervácie.</p>'}
+function renderEvents(){let el=$('eventCards');el.innerHTML='';let events=db.events.slice().sort((a,b)=>a.date.localeCompare(b.date));if(!events.length){el.innerHTML='<div class="card">Momentálne nie sú vypísané žiadne podujatia.</div>';return}
+ events.forEach(ev=>{let used=db.bookings.filter(b=>b.eventId===ev.id).length,free=Math.max(0,ev.capacity-used),d=new Date(ev.date);let c=document.createElement('article');c.className='card';c.innerHTML=`<span class="tag">${d.toLocaleString('sk-SK')}</span><h3 style="margin-top:10px"></h3><p class="muted"></p><p></p><p><b></b></p><button ${free===0?'disabled':''}>${free===0?'Obsadené':'Rezervovať miesto'}</button>`;c.querySelector('h3').textContent=ev.name;c.querySelectorAll('p')[0].textContent=ev.desc;c.querySelectorAll('p')[1].textContent='Miesto: '+ev.place;c.querySelector('b').textContent=`Voľné miesta: ${free} / ${ev.capacity}`;c.querySelector('button').onclick=()=>reserve(ev.id);el.appendChild(c)});
+}
+function reserve(id){if(!current){alert('Na rezerváciu sa prihláste schváleným účtom.');view('login');return}if(db.bookings.some(b=>b.eventId===id&&b.personId===current.id)){alert('Na toto podujatie už máte rezerváciu.');return}let ev=db.events.find(e=>e.id===id),used=db.bookings.filter(b=>b.eventId===id).length;if(used>=ev.capacity){alert('Podujatie je obsadené.');renderEvents();return}db.bookings.push({id:Date.now(),eventId:id,personId:current.id,created:new Date().toISOString()});persist();alert('Rezervácia je potvrdená.');renderEvents()}
+$('productForm').addEventListener('submit',e=>{
+ e.preventDefault();if(!current||!approved(current)){alert('Výrobky môžu pridávať iba schválení remeselníci.');return}
+ let file=$('pPhoto').files[0],saveProduct=dataUrl=>{db.products.push({id:Date.now(),personId:current.id,name:$('pName').value,category:$('pCategory').value,price:$('pPrice').value,desc:$('pDesc').value,image:dataUrl||'',status:'published',created:new Date().toISOString()});persist();$('productMsg').innerHTML='<div class="notice">Výrobok bol pridaný a je zobrazený vo verejnej galérii.</div>';e.target.reset();renderMyProducts();renderPublic()};
+ if(file){if(file.size>2*1024*1024){alert('Fotografia musí mať najviac 2 MB.');return}let reader=new FileReader();reader.onload=()=>saveProduct(reader.result);reader.readAsDataURL(file)}else saveProduct('');
+});
+function productCard(p,owner){let div=document.createElement('article');div.className='card';if(p.image){let img=document.createElement('img');img.className='product-img';img.src=p.image;img.alt=p.name;div.appendChild(img)}else{let ph=document.createElement('div');ph.className='product-placeholder';ph.textContent='✧';div.appendChild(ph)}
+ let body=document.createElement('div');body.innerHTML=`<span class="tag">${esc(p.category)}</span><h3 style="margin-top:9px"></h3><p class="muted"></p><p></p><p class="small"></p>`;body.querySelector('h3').textContent=p.name;body.querySelectorAll('p')[0].textContent=p.desc||'';body.querySelectorAll('p')[1].textContent=p.price||'';let person=db.people.find(x=>x.id===p.personId);body.querySelectorAll('p')[2].textContent=person?'Remeselník: '+personName(person):'';div.appendChild(body);if(owner){let b=document.createElement('button');b.className='danger';b.textContent='Odstrániť';b.onclick=()=>{db.products=db.products.filter(x=>x.id!==p.id);persist();renderMyProducts();renderPublic()};div.appendChild(b)}return div}
+function renderPublic(){let list=db.products.filter(p=>p.status==='published'&&db.people.some(x=>x.id===p.personId&&approved(x)));$('productCount').textContent=list.length+' výrobkov';let el=$('publicProducts');el.innerHTML='';if(!list.length){el.innerHTML='<div class="card">Zatiaľ nie sú zverejnené žiadne výrobky.</div>';return}list.slice().reverse().forEach(p=>el.appendChild(productCard(p,false)))}
+function renderMyProducts(){let el=$('myProducts');el.innerHTML='';let list=db.products.filter(p=>p.personId===current.id);if(!list.length){el.innerHTML='<p class="muted">Zatiaľ ste nepridali žiadne výrobky.</p>';return}list.forEach(p=>el.appendChild(productCard(p,true)))}
+$('adminLoginForm').addEventListener('submit',e=>{e.preventDefault();if($('aEmail').value==='admin@remeslo.sk'&&$('aPass').value==='Remeslo123!'){admin=true;$('adminLoginBox').classList.add('hidden');$('adminPanel').classList.remove('hidden');updateNav();renderAdmin()}else $('adminLoginMsg').innerHTML='<div class="notice warn">Nesprávne prihlasovacie údaje.</div>'});
+function adminTab(name,btn){document.querySelectorAll('#adminPanel .tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');['registrations','craftspeople','events','products'].forEach(x=>$('admin'+x[0].toUpperCase()+x.slice(1)).classList.add('hidden'));$('admin'+name[0].toUpperCase()+name.slice(1)).classList.remove('hidden');renderAdmin()}
+function renderAdmin(){
+ let pending=db.people.filter(p=>p.status==='pending'),approvedPeople=db.people.filter(approved);
+ $('adminRegistrations').innerHTML=`<h3>Čakajúce registrácie (${pending.length})</h3>`+(pending.length?pending.map(p=>`<div class="card" style="margin:10px 0"><div class="head"><div><h3>${esc(personName(p))}</h3><span class="status">Čaká na schválenie</span></div><span class="tag">${p.regional?'Má regionálnu značku':'Bez regionálnej značky'}</span></div><div class="grid2"><div><p><b>Bydlisko:</b> ${esc(p.town)}</p><p><b>Sortiment:</b> ${esc(p.assortment)}</p><p><b>E-mail:</b> <a href="mailto:${encodeURIComponent(p.email)}">${esc(p.email)}</a></p><p><b>Telefón:</b> <a href="tel:${esc(p.phone)}">${esc(p.phone)}</a></p></div><div><p>${esc(p.bio)}</p></div></div><div class="actions"><button onclick="approvePerson(${p.id})">Schváliť účet</button><button class="danger" onclick="rejectPerson(${p.id})">Zamietnuť / odstrániť</button></div></div>`).join(''):'<p class="muted">Žiadne nové registrácie.</p>');
+ $('adminCraftspeople').innerHTML=`<h3>Schválení remeselníci (${approvedPeople.length})</h3><div class="scroll"><table><tr><th>Meno</th><th>Bydlisko</th><th>Sortiment</th><th>Regionálna značka</th><th>Kontakt</th></tr>${approvedPeople.map(p=>`<tr><td>${esc(personName(p))}</td><td>${esc(p.town)}</td><td>${esc(p.assortment)}</td><td>${p.regional?'Áno':'Nie'}</td><td><a href="tel:${esc(p.phone)}">${esc(p.phone)}</a><br><a href="mailto:${encodeURIComponent(p.email)}">${esc(p.email)}</a></td></tr>`).join('')}</table></div>`;
+ $('adminEventList').innerHTML='<h3>Vytvorené podujatia</h3>'+db.events.map(ev=>{let used=db.bookings.filter(b=>b.eventId===ev.id).length;return `<div class="card" style="margin:9px 0"><b>${esc(ev.name)}</b><p class="muted">${new Date(ev.date).toLocaleString('sk-SK')} · ${esc(ev.place)}</p><p>Rezervované: ${used} · Voľné: ${Math.max(0,ev.capacity-used)} · Kapacita: ${ev.capacity}</p><button class="danger" onclick="deleteEvent(${ev.id})">Odstrániť podujatie</button></div>`}).join('')||'<p class="muted">Zatiaľ žiadne podujatia.</p>';
+ $('adminProducts').innerHTML=`<h3>Výrobky v katalógu (${db.products.length})</h3><div class="scroll"><table><tr><th>Výrobok</th><th>Remeselník</th><th>Stav</th><th>Akcia</th></tr>${db.products.map(p=>{let owner=db.people.find(x=>x.id===p.personId);return `<tr><td>${esc(p.name)}</td><td>${esc(owner?personName(owner):'')}</td><td>${esc(p.status)}</td><td><button class="danger" onclick="adminDeleteProduct(${p.id})">Zmazať</button></td></tr>`}).join('')}</table></div>`;
+}
+function approvePerson(id){let p=db.people.find(x=>x.id===id);if(!p)return;p.status='approved';persist();renderAdmin();alert('Účet bol schválený. Remeselník uvidí schválenie po prihlásení. Pre skutočný e-mail treba pripojiť e-mailovú službu.')}
+function rejectPerson(id){if(!confirm('Naozaj odstrániť túto registráciu?'))return;db.people=db.people.filter(p=>p.id!==id);persist();renderAdmin()}
+function deleteEvent(id){if(!confirm('Odstrániť podujatie aj jeho rezervácie?'))return;db.events=db.events.filter(e=>e.id!==id);db.bookings=db.bookings.filter(b=>b.eventId!==id);persist();renderAdmin()}
+function adminDeleteProduct(id){db.products=db.products.filter(p=>p.id!==id);persist();renderAdmin();renderPublic()}
+$('eventForm').addEventListener('submit',e=>{e.preventDefault();db.events.push({id:Date.now(),name:$('eName').value,date:$('eDate').value,place:$('ePlace').value,capacity:Number($('eCapacity').value),desc:$('eDesc').value});persist();e.target.reset();renderAdmin();alert('Podujatie bolo pridané. Zobrazí sa remeselníkom v zozname podujatí.')});
+updateNav();renderPublic();renderEvents();
+</script></body></html>
