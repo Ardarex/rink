@@ -160,7 +160,8 @@
 </section>
 </main>
 
-<footer><div class="wrap"><div class="footer-row"><a class="brand" href="#top"><span class="brand-mark">R</span> REMESLO<span style="color:var(--lime)">.</span></a><div class="footer-links"><a href="#platforma">O platforme</a><a href="#cennik">Cenník</a><a href="#faq">Otázky</a><a href="mailto:ahoj@remeslo.sk">Kontakt</a></div><span class="muted" style="font-size:10px">Poctivá tvorba. Nové spojenia.</span></div><div class="copyright">© <span id="year"></span> REMESLO. Koncept prezentačnej stránky. Názov, ceny a funkcie sú pracovným návrhom.</div></div></footer>
+
+<a class="btn ${p.featured?'btn-primary':'btn-ghost'}" href="registracia.html?role=${type==='maker'?'artisan':'organizer'}&plan=${encodeURIComponent(p.name)}">${p.cta} <span class="arrow">↗</span></a>
 
 <script>
 const pricing = {
