@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b12">
+  <title>Registrácia a prihlásenie — REMESLO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#080b12;--panel:#111724;--panel2:#172235;--text:#f2f5fb;--muted:#9ba8bd;--blue:#4d9dff;--line:#ffffff20}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% 10%,#3177dc30,transparent 30%),var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;display:grid;place-items:center;padding:24px}
+    a{color:var(--blue);text-decoration:none}.shell{width:min(100%,520px)}.brand{font:800 18px Manrope;letter-spacing:.12em;margin-bottom:25px;display:block;color:var(--text)}.brand b{color:var(--blue)}
+    .card{background:linear-gradient(145deg,#142033,#0e1521);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,5vw,36px);box-shadow:0 25px 90px #0007}
+    h1{font:800 32px/1.1 Manrope;letter-spacing:-.05em;margin:0 0 10px}.muted{color:var(--muted);line-height:1.6;font-size:13px}.selected{margin:20px 0;padding:13px 15px;border:1px solid #4d9dff55;background:#4d9dff12;border-radius:14px;font-size:13px}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0}.tab{border:1px solid var(--line);border-radius:12px;padding:12px;background:#ffffff06;color:var(--muted);font:600 13px "DM Sans";cursor:pointer}.tab.active{border-color:var(--blue);background:#4d9dff20;color:var(--text)}
+    label{display:block;font-size:12px;color:#c7d2e3;margin:14px 0 7px}input,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:13px 14px;background:#090f19;color:var(--text);font:14px "DM Sans";outline:none}input:focus,select:focus{border-color:var(--blue)}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{width:100%;margin-top:20px;border:0;border-radius:999px;padding:15px;background:var(--blue);color:#07111f;font-weight:800;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}.notice{display:none;margin-top:16px;padding:13px;border-radius:12px;font-size:13px;line-height:1.5}.notice.show{display:block}.notice.ok{background:#1b8c5a20;border:1px solid #43c58b66;color:#b9f4d8}.notice.err{background:#bd454520;border:1px solid #ff777766;color:#ffd0d0}.switch{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}.switch button{border:0;background:none;color:var(--blue);font:700 13px "DM Sans";cursor:pointer}.back{display:inline-block;margin-top:20px;font-size:13px}
+    @media(max-width:520px){.row{grid-template-columns:1fr}.card{padding:23px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <a class="brand" href="index.html">Ⓡ REMESLO<b>.</b></a>
+    <section class="card">
+      <h1 id="heading">Vytvorte si účet</h1>
+      <p class="muted" id="subheading">Pridajte sa k platforme REMESLO ako remeselník alebo organizátor.</p>
+      <div class="selected" id="selection">Vybraný balíček: <strong id="planName">FREE</strong></div>
+
+      <div class="tabs" id="roleTabs">
+        <button class="tab active" type="button" data-role="artisan">Som remeselník</button>
+        <button class="tab" type="button" data-role="organizer">Som organizátor</button>
+      </div>
+
+      <form id="authForm">
+        <div id="nameField">
+          <label for="fullName">Meno a priezvisko</label>
+          <input id="fullName" name="fullName" autocomplete="name" required>
+        </div>
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+        <label for="password">Heslo (minimálne 8 znakov)</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+        <button class="btn" id="submitBtn" type="submit">Vytvoriť účet</button>
+      </form>
+      <div class="notice" id="notice" role="status" aria-live="polite"></div>
+      <div class="switch"><span id="switchText">Už máte účet?</span> <button type="button" id="switchMode">Prihlásiť sa</button></div>
+      <a class="back" href="index.html">← Späť na REMESLO</a>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Publishable key is intended for browser use. Never put a service_role/secret key here.
+    const SUPABASE_URL = "https://lsyqexyrcszmtvvrpagh.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable__bekaQ8o4glPKwKWHBkLYA_vbSPW224";
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const params = new URLSearchParams(location.search);
+    let role = params.get("role") === "organizer" ? "organizer" : "artisan";
+    let plan = (params.get("plan") || (role === "artisan" ? "FREE" : "START")).toUpperCase();
+    let mode = "signup";
+
+    const heading = document.getElementById("heading");
+    const subheading = document.getElementById("subheading");
+    const planName = document.getElementById("planName");
+    const notice = document.getElementById("notice");
+    const submitBtn = document.getElementById("submitBtn");
+    const nameField = document.getElementById("nameField");
+    const roleTabs = document.getElementById("roleTabs");
+    const switchText = document.getElementById("switchText");
+    const switchMode = document.getElementById("switchMode");
+
+    function showNotice(message, type) {
+      notice.textContent = message;
+      notice.className = "notice show " + type;
+    }
+    function render() {
+      planName.textContent = plan;
+      document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab.dataset.role === role));
+      const signingIn = mode === "signin";
+      heading.textContent = signingIn ? "Vitajte späť" : "Vytvorte si účet";
+      subheading.textContent = signingIn ? "Prihláste sa do svojho účtu REMESLO." : "Pridajte sa k platforme REMESLO ako remeselník alebo organizátor.";
+      nameField.style.display = signingIn ? "none" : "block";
+      document.getElementById("fullName").required = !signingIn;
+      roleTabs.style.display = signingIn ? "none" : "grid";
+      submitBtn.textContent = signingIn ? "Prihlásiť sa" : "Vytvoriť účet";
+      switchText.textContent = signingIn ? "Nemáte ešte účet?" : "Už máte účet?";
+      switchMode.textContent = signingIn ? "Zaregistrovať sa" : "Prihlásiť sa";
+      document.getElementById("password").autocomplete = signingIn ? "current-password" : "new-password";
+    }
+    document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {
+      role = tab.dataset.role;
+      if (role === "organizer" && plan === "FREE") plan = "START";
+      if (role === "artisan" && plan === "START" && !params.get("plan")) plan = "FREE";
+      render();
+    }));
+    switchMode.addEventListener("click", () => { mode = mode === "signup" ? "signin" : "signup"; notice.className = "notice"; render(); });
+
+    document.getElementById("authForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      notice.className = "notice";
+      submitBtn.disabled = true;
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      try {
+        if (mode === "signup") {
+          const fullName = document.getElementById("fullName").value.trim();
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: location.origin + "/registracia.html",
+              data: { full_name: fullName, role, selected_plan: plan }
+            }
+          });
+          if (error) throw error;
+          showNotice(
+            data.session
+              ? "Účet bol vytvorený a ste prihlásený. Ďalším krokom bude nastavenie vášho profilu."
+              : "Registrácia bola odoslaná. Skontrolujte e-mail a potvrďte svoju adresu. Potom sa môžete prihlásiť.",
+            "ok"
+          );
+          document.getElementById("authForm").reset();
+        } else {
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          const userRole = data.user?.user_metadata?.role;
+          const target = userRole === "organizer" ? "organizator.html" : "remeselnik.html";
+          showNotice("Prihlásenie prebehlo úspešne. Dashboard doplníme v ďalšom kroku.", "ok");
+          // Do not redirect to a page that may not yet exist.
+        }
+      } catch (error) {
+        showNotice(error.message || "Nastala chyba. Skúste to znova.", "err");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+    render();
+  </script>
+</body>
+</html>
