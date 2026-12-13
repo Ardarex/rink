@@ -57,7 +57,7 @@
   <div class="wrap nav-inner">
     <a class="brand" href="#top"><span class="brand-mark">R</span> REMESLO<span style="color:var(--lime)">.</span></a>
     <nav class="nav-links"><a href="#platforma">Platforma</a><a href="#ako-to-funguje">Ako to funguje</a><a href="#funkcie">Funkcie</a><a href="#cennik">Cenník</a><a href="#faq">FAQ</a></nav>
-    <div class="nav-actions"><a class="btn btn-ghost" href="#cennik">Pozrieť balíčky</a><a class="btn btn-primary" href="#registracia">Pridať sa <span class="arrow">↗</span></a><button class="menu" id="menu" aria-label="Otvoriť menu">☰</button></div>
+    <div class="nav-actions"><a class="btn btn-ghost" href="#cennik">Pozrieť balíčky</a><a class="btn btn-primary" href="registracia.html">Pridať sa <span class="arrow">↗</span></a><button class="menu" id="menu" aria-label="Otvoriť menu">☰</button></div>
   </div>
 </header>
 
@@ -68,7 +68,7 @@
    <div class="eyebrow reveal">Nový priestor pre poctivú tvorbu</div>
    <h1 class="reveal delay1">Šikovné ruky.<br><em>Veľké príležitosti.</em></h1>
    <p class="hero-copy reveal delay2">Jedno miesto, ktoré prepája remeselníkov, handmade tvorcov a organizátorov podujatí. Objavujte nové jarmoky, získavajte zákazníkov a posúvajte svoju značku ďalej.</p>
-   <div class="hero-buttons reveal delay3"><a class="btn btn-primary" href="#registracia">Objaviť platformu <span class="arrow">↗</span></a><a class="btn btn-ghost" href="#ako-to-funguje">Ako to funguje <span class="arrow">↓</span></a></div>
+   <div class="hero-buttons reveal delay3"><a class="btn btn-primary" href="registracia.html">Objaviť platformu <span class="arrow">↗</span></a><a class="btn btn-ghost" href="#ako-to-funguje">Ako to funguje <span class="arrow">↓</span></a></div>
    <div class="hero-meta reveal delay3"><div class="meta"><strong>Tvorcovia</strong><span>Prezentujte svoju prácu</span></div><div class="meta"><strong>Organizátori</strong><span>Nájdite správnych predajcov</span></div><div class="meta"><strong>Jednoducho</strong><span>Všetko na jednom mieste</span></div></div>
   </div>
   <div class="hero-art reveal delay2">
@@ -137,7 +137,7 @@
    <div><div class="eyebrow">Pre tých, ktorí chcú viac</div><h2>Keď sa z tvorby<br>stáva <em style="color:var(--lime)">značka.</em></h2><p>Vyššie balíky sú určené pre aktívnych tvorcov a profesionálnych organizátorov, ktorí chcú mať prezentáciu, komunikáciu aj predaj pod jednou strechou.</p>
     <div class="premium-list"><span>AI podpora a automatizácia</span><span>Profesionálna prezentácia</span><span>Online predaj a objednávky</span><span>Pokročilé štatistiky</span><span>Marketingové nástroje</span><span>Prioritná podpora</span></div>
    </div>
-   <div class="premium-side"><div class="crown">✧</div><div style="font:700 12px Manrope;letter-spacing:.13em;margin:14px 0 4px">PREMIUM ČLENSTVO</div><div class="premium-price">199 €<small> / mesiac</small></div><p style="font-size:11px;margin:8px auto 0">Najvyššia úroveň nástrojov a podpory pre váš ďalší rast.</p><a class="btn btn-primary" href="#registracia">Preskúmať možnosti <span class="arrow">↗</span></a></div>
+   <div class="premium-side"><div class="crown">✧</div><div style="font:700 12px Manrope;letter-spacing:.13em;margin:14px 0 4px">PREMIUM ČLENSTVO</div><div class="premium-price">199 €<small> / mesiac</small></div><p style="font-size:11px;margin:8px auto 0">Najvyššia úroveň nástrojov a podpory pre váš ďalší rast.</p><a class="btn btn-primary" href="registracia.html">Preskúmať možnosti <span class="arrow">↗</span></a></div>
   </div>
  </div>
 </section>
@@ -156,7 +156,7 @@
 </section>
 
 <section class="cta" id="registracia">
- <div class="wrap"><div class="cta-box reveal"><div class="eyebrow">Začnite jednoducho</div><h2>Vaša ďalšia príležitosť môže byť bližšie, než si myslíte.</h2><p>Pridajte sa k priestoru, ktorý dáva remeslu nové možnosti. Či tvoríte, alebo organizujete podujatia — tu sa môžete stretnúť.</p><a class="btn" href="mailto:ahoj@remeslo.sk?subject=Zauj%C3%ADma%20ma%20platforma%20REMESLO">Mám záujem o platformu <span class="arrow">↗</span></a></div></div>
+ <div class="wrap"><div class="cta-box reveal"><div class="eyebrow">Začnite jednoducho</div><h2>Vaša ďalšia príležitosť môže byť bližšie, než si myslíte.</h2><p>Pridajte sa k priestoru, ktorý dáva remeslu nové možnosti. Či tvoríte, alebo organizujete podujatia — tu sa môžete stretnúť.</p><a class="btn" href="registracia.html">Mám záujem o platformu <span class="arrow">↗</span></a></div></div>
 </section>
 </main>
 
@@ -188,7 +188,7 @@ function renderPlans(type){
   <h3>${p.name}</h3><div class="plan-desc">${p.desc}</div>
   <div class="price">${p.price}<small> / mes.</small></div><div class="plan-sub">Fakturácia mesačne · kedykoľvek zmeniť</div>
   <ul>${p.features.map(f=>`<li>${f}</li>`).join("")}</ul>
-  <a class="btn ${p.featured?'btn-primary':'btn-ghost'}" href="mailto:ahoj@remeslo.sk?subject=${encodeURIComponent('Záujem o balík '+p.name+' – '+(type==='maker'?'remeselník':'organizátor'))}">${p.cta} <span class="arrow">↗</span></a>
+  <a class="btn ${p.featured?'btn-primary':'btn-ghost'}" href="registracia.html?role=${type==='maker'?'artisan':'organizer'}&plan=${encodeURIComponent(p.name)}">${p.cta} <span class="arrow">↗</span></a>
  </article>`).join("");
 }
 renderPlans("maker");
